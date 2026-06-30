@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Joël Mâarek</title>
+<meta name="description" content="Joël Maarek — bricoleur, photographe & vidéaste, pilote de drone." />
+<meta name="theme-color" content="#ff7a3c" />
+<meta property="og:title" content="Joël Mâarek" />
+<meta property="og:description" content="Bricolage, photo, vidéo & drone." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>" />
+<style>
+  :root {
+    --c1: #ff5e7e;  /* rose */
+    --c2: #ff9a3c;  /* orange AEG */
+    --c3: #ffd23f;  /* jaune */
+    --c4: #36d399;  /* vert */
+    --c5: #3ab7ff;  /* bleu */
+    --c6: #a06bff;  /* violet */
+    --ink: #2a1a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #1a1030;
+  }
+
+  /* Fond dégradé coloré & joyeux, animé */
+  #bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(1200px 800px at 15% 20%, rgba(255,94,126,.55), transparent 60%),
+      radial-gradient(1000px 900px at 85% 15%, rgba(58,183,255,.50), transparent 60%),
+      radial-gradient(1100px 1000px at 75% 90%, rgba(160,107,255,.50), transparent 60%),
+      radial-gradient(900px 800px at 10% 95%, rgba(54,211,153,.45), transparent 60%),
+      linear-gradient(135deg, #ff9a3c 0%, #ff5e7e 35%, #a06bff 70%, #3ab7ff 100%);
+    background-size: 200% 200%, 200% 200%, 200% 200%, 200% 200%, 180% 180%;
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0%   { background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 50%; }
+    100% { background-position: 30% 20%, 70% 30%, 60% 70%, 30% 80%, 100% 50%; }
+  }
+
+  /* Léger grain/vignette pour la profondeur */
+  #bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 120% at 50% 45%, transparent 55%, rgba(26,16,48,.45) 100%);
+  }
+
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+  }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 24px;
+    perspective: 900px;
+  }
+
+  .title-wrap {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: clamp(3rem, 13vw, 11rem);
+    line-height: 0.92;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow:
+      0 2px 0 rgba(0,0,0,.10),
+      0 18px 50px rgba(40,10,60,.45);
+    filter: drop-shadow(0 6px 18px rgba(0,0,0,.18));
+  }
+  h1 .first { display: block; }
+  h1 .last  { display: block; }
+
+  .tagline {
+    margin-top: clamp(14px, 2.4vh, 28px);
+    font-size: clamp(0.95rem, 2.4vw, 1.5rem);
+    font-weight: 600;
+    color: rgba(255,255,255,.95);
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 16px rgba(40,10,60,.4);
+  }
+  .tagline .dot { opacity: .65; margin: 0 .5em; }
+
+  .chips {
+    margin-top: clamp(18px, 3vh, 34px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    justify-content: center;
+    max-width: 680px;
+  }
+  .chip {
+    font-size: clamp(.78rem, 1.8vw, .95rem);
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(40,10,60,.18);
+  }
+
+  /* Bouton activation du mouvement (gyroscope) — mobile iOS */
+  #motion-btn {
+    pointer-events: auto;
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(40,10,60,.35);
+    cursor: pointer;
+  }
+  #motion-btn:active { transform: translateX(-50%) scale(.96); }
+
+  /* Loader */
+  #loader {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a1030;
+    transition: opacity .6s ease;
+  }
+  #loader.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: 4px solid rgba(255,255,255,.25);
+    border-top-color: #fff;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #bg { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="bg"></div>
+  <canvas id="scene"></canvas>
+
+  <div id="overlay">
+    <div class="title-wrap" id="titleWrap">
+      <h1><span class="first">Joël</span><span class="last">Mâarek</span></h1>
+    </div>
+  </div>
+
+  <button id="motion-btn">✨ Activer le mouvement</button>
+
+  <div id="loader"><div class="spinner"></div></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    var THREE = window.THREE;
+    if (!THREE) { document.getElementById("loader").style.display = "none"; return; }
+
+    var canvas = document.getElementById("scene");
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    // Plafonner le pixel ratio : sur écran Retina, rendre en 2x quadruple le
+    // nombre de pixels à calculer → grosse charge GPU. 1.5 reste net.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    var scene = new THREE.Scene();
+
+    var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 14);
+
+    // ---- Lumières : généreuses et colorées pour un rendu joyeux ----
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x553388, 0.95));
+    var key = new THREE.DirectionalLight(0xffffff, 1.15);
+    key.position.set(6, 9, 8);
+    scene.add(key);
+    var fillPink = new THREE.PointLight(0xff5e7e, 0.9, 60);
+    fillPink.position.set(-12, -4, 6);
+    scene.add(fillPink);
+    var fillBlue = new THREE.PointLight(0x3ab7ff, 0.9, 60);
+    fillBlue.position.set(12, 6, -2);
+    scene.add(fillBlue);
+
+    // ---- Helpers ----
+    function mat(color, opts) {
+      opts = opts || {};
+      return new THREE.MeshStandardMaterial({
+        color: color,
+        roughness: opts.rough != null ? opts.rough : 0.45,
+        metalness: opts.metal != null ? opts.metal : 0.15,
+        flatShading: !!opts.flat,
+        emissive: opts.emissive || 0x000000,
+        emissiveIntensity: opts.emissiveIntensity || 0
+      });
+    }
+    var COL = {
+      black: 0x2b2b33, dark: 0x3a3a44, grey: 0x9aa0ad, light: 0xe9edf3,
+      orange: 0xff7a1a, orangeDark: 0x1f1f24, red: 0xff4d4d, white: 0xf4f6fb,
+      yellow: 0xffd23f, green: 0x36d399, blue: 0x3ab7ff, pink: 0xff5e7e,
+      purple: 0xa06bff, steel: 0xc7ced9
+    };
+
+    // =====================================================================
+    //  MODÈLES low-poly (construits à partir de primitives)
+    // =====================================================================
+
+    // --- Drone DJI ---
+    function makeDrone() {
+      var g = new THREE.Group();
+      var bodyMat = mat(COL.light, { metal: 0.3, rough: 0.4 });
+      var darkMat = mat(COL.black, { metal: 0.5, rough: 0.5 });
+      var accent = mat(COL.green, { emissive: COL.green, emissiveIntensity: 0.25 });
+
+      var body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 1.3), bodyMat);
+      g.add(body);
+      // nez
+      var nose = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.9), darkMat);
+      nose.position.set(1.25, -0.05, 0);
+      g.add(nose);
+      // caméra/gimbal sous le nez
+      var cam = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), darkMat);
+      cam.position.set(1.45, -0.45, 0);
+      g.add(cam);
+      var lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.2, 16), accent);
+      lens.rotation.z = Math.PI / 2;
+      lens.position.set(1.72, -0.45, 0);
+      g.add(lens);
+
+      var arms = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+      arms.forEach(function (a) {
+        var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.7, 10), darkMat);
+        arm.rotation.z = Math.PI / 2;
+        arm.rotation.y = a[0] * a[1] > 0 ? Math.PI / 4 : -Math.PI / 4;
+        arm.position.set(a[0] * 0.95, 0.05, a[1] * 0.95);
+        g.add(arm);
+
+        var motor = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 14), bodyMat);
+        motor.position.set(a[0] * 1.75, 0.15, a[1] * 1.75);
+        g.add(motor);
+
+        var prop = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.04, 0.18), darkMat);
+        prop.position.set(a[0] * 1.75, 0.34, a[1] * 1.75);
+        prop.userData.spin = true;
+        prop.userData.pivot = motor.position.clone();
+        g.add(prop);
+        var prop2 = prop.clone();
+        prop2.rotation.y = Math.PI / 2;
+        prop2.userData.spin = true;
+        g.add(prop2);
+      });
+      // LED arrière
+      var ledMat = mat(COL.red, { emissive: COL.red, emissiveIntensity: 0.6 });
+      var led = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), ledMat);
+      led.position.set(-1.1, 0, 0);
+      g.add(led);
+      g.scale.setScalar(0.85);
+      return g;
+    }
+
+    // --- Appareil photo (reflex) ---
+    function makeCamera() {
+      var g = new THREE.Group();
+      var bodyMat = mat(COL.black, { metal: 0.35, rough: 0.5 });
+      var body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.4, 1.0), bodyMat);
+      g.add(body);
+      // bosse viseur
+      var hump = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.8), bodyMat);
+      hump.position.set(0, 0.85, 0);
+      g.add(hump);
+      // grip
+      var grip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.35, 1.05), mat(COL.dark, { rough: 0.7 }));
+      grip.position.set(-1.0, 0, 0);
+      g.add(grip);
+      // objectif
+      var lensBase = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 1.1, 28), mat(COL.dark, { metal: 0.4 }));
+      lensBase.rotation.x = Math.PI / 2;
+      lensBase.position.set(0.35, -0.05, 0.95);
+      g.add(lensBase);
+      var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.22, 28), mat(COL.red, { metal: 0.3 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0.35, -0.05, 1.5);
+      g.add(ring);
+      var glass = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 28),
+        mat(COL.blue, { metal: 0.6, rough: 0.1, emissive: COL.blue, emissiveIntensity: 0.25 }));
+      glass.rotation.x = Math.PI / 2;
+      glass.position.set(0.35, -0.05, 1.6);
+      g.add(glass);
+      // déclencheur
+      var btn = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 12), mat(COL.yellow));
+      btn.position.set(-0.7, 0.78, 0.3);
+      g.add(btn);
+      // flash dial
+      var dial = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 16), mat(COL.grey, { metal: 0.4 }));
+      dial.position.set(0.75, 0.78, 0.1);
+      g.add(dial);
+      g.scale.setScalar(0.92);
+      return g;
+    }
+
+    // --- Stabilisateur / gimbal (type DJI RS) ---
+    function makeGimbal() {
+      var g = new THREE.Group();
+      var greyMat = mat(COL.grey, { metal: 0.4, rough: 0.4 });
+      var darkMat = mat(COL.black, { metal: 0.4 });
+      // poignée
+      var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.7, 20), darkMat);
+      handle.position.set(0, -1.1, 0);
+      g.add(handle);
+      // écran
+      var screen = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.12),
+        mat(COL.blue, { emissive: COL.blue, emissiveIntensity: 0.35 }));
+      screen.position.set(0, -0.2, 0.3);
+      g.add(screen);
+      // bras vertical
+      var arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), greyMat);
+      arm1.position.set(0, 0.5, 0);
+      g.add(arm1);
+      // moteur tilt
+      var motor1 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.4, 18), greyMat);
+      motor1.rotation.z = Math.PI / 2;
+      motor1.position.set(0.15, 1.05, 0);
+      g.add(motor1);
+      // bras horizontal
+      var arm2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.2, 0.2), greyMat);
+      arm2.position.set(0.7, 1.05, 0);
+      g.add(arm2);
+      // moteur roll
+      var motor2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.36, 18), greyMat);
+      motor2.position.set(1.2, 1.05, 0);
+      g.add(motor2);
+      // mini caméra montée
+      var cam = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.5), darkMat);
+      cam.position.set(1.2, 0.6, 0.1);
+      g.add(cam);
+      var lens = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.3, 18), mat(COL.purple, { metal: 0.5 }));
+      lens.rotation.x = Math.PI / 2;
+      lens.position.set(1.2, 0.6, 0.45);
+      g.add(lens);
+      g.scale.setScalar(0.92);
+      return g;
+    }
+
+    // --- Perceuse-visseuse (couleurs AEG : orange & noir) ---
+    function makeDrill() {
+      var g = new THREE.Group();
+      var orange = mat(COL.orange, { rough: 0.4 });
+      var black = mat(COL.orangeDark, { rough: 0.6 });
+      var steel = mat(COL.steel, { metal: 0.8, rough: 0.25 });
+      // corps moteur
+      var bodyGeo = new THREE.CylinderGeometry(0.5, 0.55, 1.7, 22);
+      var body = new THREE.Mesh(bodyGeo, orange);
+      body.rotation.z = Math.PI / 2;
+      g.add(body);
+      // capot arrière
+      var back = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 14), black);
+      back.position.set(-0.85, 0, 0);
+      g.add(back);
+      // mandrin
+      var chuck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.6, 18), black);
+      chuck.rotation.z = Math.PI / 2;
+      chuck.position.set(1.05, 0, 0);
+      g.add(chuck);
+      // mèche
+      var bit = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 12), steel);
+      bit.rotation.z = Math.PI / 2;
+      bit.position.set(1.65, 0, 0);
+      g.add(bit);
+      // poignée
+      var grip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.55), orange);
+      grip.position.set(-0.1, -1.0, 0);
+      grip.rotation.z = 0.12;
+      g.add(grip);
+      // gâchette
+      var trigger = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.3), black);
+      trigger.position.set(0.2, -0.45, 0);
+      g.add(trigger);
+      // batterie
+      var batt = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.7), black);
+      batt.position.set(-0.2, -1.85, 0);
+      g.add(batt);
+      g.scale.setScalar(0.95);
+      return g;
+    }
+
+    // --- Clé à molette ---
+    function makeWrench() {
+      var g = new THREE.Group();
+      var m = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var handle = new THREE.Mesh(new THREE.BoxGeometry(0.34, 2.2, 0.22), m);
+      g.add(handle);
+      var head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.8, 0.24), m);
+      head.position.set(0, 1.35, 0);
+      g.add(head);
+      // encoche (deux dents)
+      var jaw1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.55, 0.26), m);
+      jaw1.position.set(-0.3, 1.7, 0);
+      g.add(jaw1);
+      var jaw2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.26), m);
+      jaw2.position.set(0.32, 1.62, 0);
+      g.add(jaw2);
+      var grip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 0.26), mat(COL.red, { rough: 0.6 }));
+      grip.position.set(0, -0.8, 0);
+      g.add(grip);
+      g.scale.setScalar(0.85);
+      return g;
+    }
+
+    // --- Tournevis ---
+    function makeScrewdriver() {
+      var g = new THREE.Group();
+      var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.32, 1.4, 8), mat(COL.pink, { rough: 0.5, flat: true }));
+      g.add(handle);
+      var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.25, 14), mat(COL.dark, { metal: 0.4 }));
+      collar.position.set(0, -0.85, 0);
+      g.add(collar);
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 14), mat(COL.steel, { metal: 0.85, rough: 0.25 }));
+      shaft.position.set(0, -1.7, 0);
+      g.add(shaft);
+      var tip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.25, 0.06), mat(COL.steel, { metal: 0.85 }));
+      tip.position.set(0, -2.5, 0);
+      g.add(tip);
+      g.scale.setScalar(0.85);
+      return g;
+    }
+
+    // --- Engrenage (cog) ---
+    function makeGear() {
+      var g = new THREE.Group();
+      var m = mat(COL.yellow, { metal: 0.3, rough: 0.5, flat: true });
+      var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.4, 28), m);
+      ring.rotation.x = Math.PI / 2;
+      g.add(ring);
+      var hole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.5, 20), mat(COL.dark));
+      hole.rotation.x = Math.PI / 2;
+      g.add(hole);
+      var teeth = 9;
+      for (var i = 0; i < teeth; i++) {
+        var a = (i / teeth) * Math.PI * 2;
+        var t = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.42), m);
+        t.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0);
+        t.rotation.z = a;
+        g.add(t);
+      }
+      g.userData.gear = true;
+      return g;
+    }
+
+    // --- Clap de cinéma ---
+    function makeClapper() {
+      var g = new THREE.Group();
+      var board = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 0.16), mat(COL.black, { rough: 0.5 }));
+      g.add(board);
+      var top = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.34, 0.18), mat(COL.dark));
+      top.position.set(0, 0.85, 0);
+      top.rotation.z = -0.18;
+      // bandes blanches sur le clap
+      for (var i = -3; i <= 3; i++) {
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.04),
+          mat(i % 2 === 0 ? COL.white : COL.black));
+        stripe.position.set(i * 0.26, 0, 0.1);
+        top.add(stripe);
+      }
+      g.add(top);
+      g.scale.setScalar(0.8);
+      return g;
+    }
+
+    // ----- Pack outillage -----
+    function makeHammer() {
+      var g = new THREE.Group();
+      var steel = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 2.4, 12), mat(COL.orange, { rough: 0.5 }));
+      g.add(handle);
+      var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.9, 12), mat(COL.orangeDark, { rough: 0.7 }));
+      grip.position.y = -0.9; g.add(grip);
+      var head = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 0.5), steel);
+      head.position.y = 1.25; g.add(head);
+      var face = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.4, 16), steel);
+      face.rotation.z = Math.PI / 2; face.position.set(0.7, 1.25, 0); g.add(face);
+      var claw = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.16), steel);
+      claw.position.set(-0.75, 1.32, 0.13); claw.rotation.z = -0.45; g.add(claw);
+      var claw2 = claw.clone(); claw2.position.z = -0.13; g.add(claw2);
+      g.scale.setScalar(0.9); return g;
+    }
+    function makeTapeMeasure() {
+      var g = new THREE.Group();
+      var yel = mat(COL.yellow, { rough: 0.4 });
+      var side = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.0, 26), yel);
+      side.rotation.x = Math.PI / 2; g.add(side);
+      var face = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.04, 26), mat(COL.orangeDark));
+      face.rotation.x = Math.PI / 2; g.add(face);
+      var tape = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.07, 0.55), mat(COL.steel, { metal: 0.6 }));
+      tape.position.set(1.0, -0.6, 0); g.add(tape);
+      var clip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.35, 0.55), mat(COL.dark));
+      clip.position.set(1.45, -0.6, 0); g.add(clip);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeLevel() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.6, 0.5), mat(COL.orange, { rough: 0.4 }));
+      g.add(body);
+      var vial = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.52, 16), mat(COL.green, { emissive: COL.green, emissiveIntensity: 0.35, rough: 0.2 }));
+      vial.rotation.x = Math.PI / 2; g.add(vial);
+      var vial2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 16), mat(COL.yellow, { emissive: COL.yellow, emissiveIntensity: 0.3 }));
+      vial2.position.x = 1.1; g.add(vial2);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makePliers() {
+      var g = new THREE.Group();
+      var steel = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var grip = mat(COL.red, { rough: 0.6 });
+      var arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.2, 0.18), steel); arm1.rotation.z = 0.18; g.add(arm1);
+      var arm2 = arm1.clone(); arm2.rotation.z = -0.18; g.add(arm2);
+      var jaw1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.16), steel); jaw1.position.set(-0.18, 1.4, 0); jaw1.rotation.z = 0.35; g.add(jaw1);
+      var jaw2 = jaw1.clone(); jaw2.position.x = 0.18; jaw2.rotation.z = -0.35; g.add(jaw2);
+      var h1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.0, 0.22), grip); h1.position.set(-0.3, -1.35, 0); h1.rotation.z = 0.18; g.add(h1);
+      var h2 = h1.clone(); h2.position.x = 0.3; h2.rotation.z = -0.18; g.add(h2);
+      var pivot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.3, 12), mat(COL.dark)); pivot.rotation.x = Math.PI / 2; g.add(pivot);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeCircularSaw() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 0.8), mat(COL.orange, { rough: 0.4 }));
+      g.add(body);
+      var motor = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.9, 20), mat(COL.orangeDark));
+      motor.rotation.z = Math.PI / 2; motor.position.set(-0.6, 0.1, 0); g.add(motor);
+      var blade = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.06, 28), mat(COL.steel, { metal: 0.85, rough: 0.2 }));
+      blade.rotation.x = Math.PI / 2; blade.position.set(0.5, -0.35, 0.45); g.add(blade);
+      var teeth = 16;
+      for (var k = 0; k < teeth; k++) {
+        var a = (k / teeth) * Math.PI * 2;
+        var tooth = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.14), mat(COL.dark));
+        tooth.position.set(0.5 + Math.cos(a) * 1.0, -0.35 + Math.sin(a) * 1.0, 0.45); g.add(tooth);
+      }
+      var handle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.6, 0.6), mat(COL.orangeDark));
+      handle.position.set(-0.2, 0.7, 0); g.add(handle);
+      g.scale.setScalar(0.85); return g;
+    }
+
+    // ----- Pack photo / vidéo -----
+    function makeTripod() {
+      var g = new THREE.Group();
+      var dark = mat(COL.dark, { metal: 0.4 });
+      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.6, 12), dark); col.position.y = 0.4; g.add(col);
+      var head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.3, 0.6), mat(COL.grey, { metal: 0.4 })); head.position.y = 1.3; g.add(head);
+      for (var k = 0; k < 3; k++) {
+        var a = (k / 3) * Math.PI * 2;
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 2.0, 10), dark);
+        leg.position.set(Math.cos(a) * 0.55, -0.55, Math.sin(a) * 0.55);
+        leg.rotation.x = Math.sin(a) * 0.45; leg.rotation.z = -Math.cos(a) * 0.45; g.add(leg);
+      }
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeMic() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.6, 18), mat(COL.dark, { metal: 0.5 })); g.add(body);
+      var grille = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(COL.grey, { metal: 0.7, rough: 0.3 }));
+      grille.position.y = 0.8; g.add(grille);
+      var band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 18), mat(COL.red)); band.position.y = 0.5; g.add(band);
+      g.scale.setScalar(0.9); return g;
+    }
+    function makeHeadphones() {
+      var g = new THREE.Group();
+      var band = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.12, 12, 24, Math.PI), mat(COL.purple, { rough: 0.5 })); g.add(band);
+      var cup1 = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.4, 20), mat(COL.dark, { metal: 0.4 }));
+      cup1.rotation.z = Math.PI / 2; cup1.position.set(-1.0, 0, 0); g.add(cup1);
+      var cup2 = cup1.clone(); cup2.position.x = 1.0; g.add(cup2);
+      var pad1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20), mat(COL.pink)); pad1.rotation.z = Math.PI / 2; pad1.position.set(-1.2, 0, 0); g.add(pad1);
+      var pad2 = pad1.clone(); pad2.position.x = 1.2; g.add(pad2);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeRingLight() {
+      var g = new THREE.Group();
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.18, 14, 40), mat(COL.white, { emissive: COL.white, emissiveIntensity: 0.6, rough: 0.3 })); g.add(ring);
+      var stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.4, 10), mat(COL.dark)); stand.position.y = -1.6; g.add(stand);
+      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.5), mat(COL.dark)); foot.position.y = -2.3; g.add(foot);
+      g.scale.setScalar(0.8); return g;
+    }
+    function makeSDCard() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.1), mat(COL.blue, { rough: 0.4 })); g.add(body);
+      var notch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.14), mat(COL.dark)); notch.position.set(-0.4, 0.55, 0); g.add(notch);
+      var label = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.04), mat(COL.white)); label.position.set(0.05, 0.2, 0.07); g.add(label);
+      for (var k = 0; k < 5; k++) {
+        var c = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.04), mat(COL.yellow, { metal: 0.6 }));
+        c.position.set(-0.4 + k * 0.18, -0.5, 0.06); g.add(c);
+      }
+      g.scale.setScalar(0.85); return g;
+    }
+
+    // ----- Pack drone -----
+    function makeRemote() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.1, 0.4), mat(COL.dark, { metal: 0.4 })); g.add(body);
+      var screen = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.06), mat(COL.blue, { emissive: COL.blue, emissiveIntensity: 0.4 })); screen.position.z = 0.23; g.add(screen);
+      var stick1 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 10), mat(COL.grey, { metal: 0.5 })); stick1.position.set(-0.6, -0.2, 0.3); g.add(stick1);
+      var knob1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), mat(COL.red)); knob1.position.set(-0.6, 0.0, 0.3); g.add(knob1);
+      var stick2 = stick1.clone(); stick2.position.x = 0.6; g.add(stick2);
+      var knob2 = knob1.clone(); knob2.position.x = 0.6; g.add(knob2);
+      var ant1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 8), mat(COL.dark)); ant1.position.set(-0.7, 0.9, 0); ant1.rotation.z = 0.3; g.add(ant1);
+      var ant2 = ant1.clone(); ant2.position.x = 0.7; ant2.rotation.z = -0.3; g.add(ant2);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeFPVGoggles() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.0, 1.0), mat(COL.dark, { metal: 0.4 })); g.add(body);
+      var lens1 = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.4, 18), mat(COL.purple, { metal: 0.5, emissive: COL.purple, emissiveIntensity: 0.25 }));
+      lens1.rotation.x = Math.PI / 2; lens1.position.set(-0.45, 0, 0.6); g.add(lens1);
+      var lens2 = lens1.clone(); lens2.position.x = 0.45; g.add(lens2);
+      var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 8), mat(COL.orange)); ant.position.set(0, 0.75, -0.2); g.add(ant);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makePropeller() {
+      var g = new THREE.Group();
+      var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 14), mat(COL.dark, { metal: 0.5 })); g.add(hub);
+      var blades = new THREE.Group();
+      for (var k = 0; k < 3; k++) {
+        var b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.3), mat(COL.green, { rough: 0.4, emissive: COL.green, emissiveIntensity: 0.15 }));
+        b.position.x = 0.7; b.rotation.z = 0.18;
+        var pivot = new THREE.Group(); pivot.rotation.y = (k / 3) * Math.PI * 2; pivot.add(b); blades.add(pivot);
+      }
+      blades.userData.spin = true; g.add(blades);
+      g.scale.setScalar(0.9); return g;
+    }
+    function makeBattery() {
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.9), mat(COL.purple, { rough: 0.4 })); g.add(body);
+      var label = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 0.92), mat(COL.yellow)); label.position.x = -0.1; g.add(label);
+      var lead1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), mat(COL.red)); lead1.rotation.z = Math.PI / 2; lead1.position.set(1.0, 0.15, 0.2); g.add(lead1);
+      var lead2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), mat(COL.dark)); lead2.rotation.z = Math.PI / 2; lead2.position.set(1.0, -0.15, -0.2); g.add(lead2);
+      g.scale.setScalar(0.9); return g;
+    }
+
+    // ----- Pack petites pièces -----
+    function makeScrew() {
+      var g = new THREE.Group();
+      var m = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var head = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.25, 18), m); g.add(head);
+      var slot = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.06, 0.12), mat(COL.dark)); slot.position.y = 0.14; g.add(slot);
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.05, 1.4, 14), m); shaft.position.y = -0.8; g.add(shaft);
+      g.scale.setScalar(0.8); return g;
+    }
+    function makeBolt() {
+      var g = new THREE.Group();
+      var m = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var head = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.4, 6), m); g.add(head);
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.5, 16), m); shaft.position.y = -0.9; g.add(shaft);
+      g.scale.setScalar(0.8); return g;
+    }
+    function makeNut() {
+      var g = new THREE.Group();
+      var m = mat(COL.steel, { metal: 0.85, rough: 0.3 });
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.4, 6), m); g.add(body);
+      var hole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.5, 18), mat(COL.dark)); g.add(hole);
+      g.scale.setScalar(0.85); return g;
+    }
+    function makeDrillBit() {
+      var g = new THREE.Group();
+      var m = mat(COL.steel, { metal: 0.85, rough: 0.25 });
+      var shank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.0, 14), m); g.add(shank);
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 14), m); tip.position.y = 1.2; g.add(tip);
+      for (var k = 0; k < 6; k++) {
+        var fl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.06), mat(COL.grey, { metal: 0.6 }));
+        fl.position.y = -0.7 + k * 0.28; fl.rotation.y = k * 0.6; g.add(fl);
+      }
+      g.scale.setScalar(0.85); return g;
+    }
+
+    // =====================================================================
+    //  Placement des objets autour du titre
+    // =====================================================================
+    var world = new THREE.Group();
+    scene.add(world);
+
+    // Brume colorée : les objets lointains se fondent dans le fond → profondeur.
+    scene.fog = new THREE.Fog(0x5a2f7a, 16, 34);
+
+    var makers = [
+      // base
+      makeDrone, makeCamera, makeDrill, makeGimbal,
+      makeWrench, makeScrewdriver, makeGear, makeClapper,
+      // outillage
+      makeHammer, makeTapeMeasure, makeLevel, makePliers, makeCircularSaw,
+      // photo / vidéo
+      makeTripod, makeMic, makeHeadphones, makeRingLight,
+      // drone
+      makeRemote, makeFPVGoggles, makeBattery,
+      // petites pièces
+      makeScrew, makeBolt, makeNut, makeDrillBit
+    ];
+
+    // Champ d'objets qui remplit tout l'arrière-plan, réparti en profondeur.
+    // Densité adaptée à la taille de l'écran (mobile = moins d'objets).
+    var COUNT = window.innerWidth < 680 ? 28 : 46;
+    // déborde le champ au-delà des bords visibles : quand la scène bouge
+    // (parallaxe), on ne voit jamais la limite du tapis d'objets.
+    var OVERSCAN = 1.45;
+
+    // Gabarit commun : chaque objet est ramené à ~TARGET unités sur sa plus
+    // grande dimension, quelle que soit sa géométrie d'origine (le drone, très
+    // étalé, est donc réduit pour matcher les autres).
+    var TARGET = 2.0;
+    function normalize(obj) {
+      var box = new THREE.Box3().setFromObject(obj);
+      var size = new THREE.Vector3();
+      box.getSize(size);
+      var maxDim = Math.max(size.x, size.y, size.z) || 1;
+      obj.scale.multiplyScalar(TARGET / maxDim);
+    }
+
+    // Grille régulière jitterée pour une couverture homogène de l'écran.
+    var aspect = window.innerWidth / window.innerHeight;
+    var cols = Math.max(1, Math.round(Math.sqrt(COUNT * aspect)));
+    var rows = Math.ceil(COUNT / cols);
+    var fovRad = camera.fov * Math.PI / 180;
+
+    // ordre des modèles mélangé (évite deux objets identiques côte à côte)
+    var pool = [];
+    for (var p = 0; p < COUNT; p++) pool.push(makers[p % makers.length]);
+    for (var sft = pool.length - 1; sft > 0; sft--) {
+      var rr = Math.floor(Math.random() * (sft + 1));
+      var tmp = pool[sft]; pool[sft] = pool[rr]; pool[rr] = tmp;
+    }
+
+    var objects = [];
+    var spinners = [];   // hélices/pièces qui tournent (collectées une seule fois)
+    var gears = [];      // engrenages
+    for (var i = 0; i < COUNT; i++) {
+      var o = pool[i]();
+      normalize(o);
+
+      // position écran [-1,1] = centre de la cellule + jitter contenu
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var sx = (((col + 0.5 + (Math.random() - 0.5) * 0.85) / cols) * 2 - 1) * OVERSCAN;
+      var sy = (((row + 0.5 + (Math.random() - 0.5) * 0.85) / rows) * 2 - 1) * OVERSCAN;
+
+      // profondeur aléatoire, puis conversion écran → monde à cette profondeur
+      // (objets lointains plus étalés en monde pour couvrir l'écran pareil).
+      var z = -16 + Math.random() * 18;
+      var dist = camera.position.z - z;
+      var halfH = Math.tan(fovRad / 2) * dist;
+      var halfW = halfH * aspect;
+      var x = sx * halfW;
+      var y = sy * halfH;
+
+      // garder le titre lisible : objet proche au centre → repoussé en profondeur
+      if (z > -5 && Math.abs(sx) < 0.26 && Math.abs(sy) < 0.2) {
+        z -= 9;
+      }
+
+      o.position.set(x, y, z);
+      // légère variété de taille autour du gabarit commun (harmonisé)
+      o.scale.multiplyScalar(0.8 + Math.random() * 0.4);
+      o.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      o.userData.float = {
+        baseX: x,
+        baseY: y,
+        amp: 0.25 + Math.random() * 0.5,
+        speed: 0.35 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2,
+        rotX: (Math.random() - 0.5) * 0.2,
+        rotY: (Math.random() - 0.5) * 0.35,
+        rotZ: (Math.random() - 0.5) * 0.15,
+        // les objets au premier plan réagissent plus fort à la souris (parallaxe)
+        depth: (z + 16) / 18
+      };
+      o.traverse(function (m) {
+        if (m.userData && m.userData.spin) spinners.push(m);
+      });
+      if (o.userData.gear) gears.push(o);
+      world.add(o);
+      objects.push(o);
+    }
+
+    // Confettis flottants pour l'ambiance joyeuse
+    var confettiColors = [COL.pink, COL.orange, COL.yellow, COL.green, COL.blue, COL.purple];
+    var confetti = new THREE.Group();
+    for (var c = 0; c < 36; c++) {
+      var cm = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.16, 0.16),
+        new THREE.MeshBasicMaterial({
+          color: confettiColors[c % confettiColors.length],
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      cm.position.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 18, -4 - Math.random() * 6);
+      cm.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      cm.userData.sp = 0.3 + Math.random() * 0.6;
+      cm.userData.rot = (Math.random() - 0.5) * 2;
+      confetti.add(cm);
+    }
+    scene.add(confetti);
+
+    // =====================================================================
+    //  Interaction : souris + gyroscope (parallaxe)
+    // =====================================================================
+    var target = { x: 0, y: 0 };   // -1..1
+    var current = { x: 0, y: 0 };
+
+    window.addEventListener("pointermove", function (e) {
+      target.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.y = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    // Gyroscope
+    var gyro = { active: false, x: 0, y: 0 };
+    function onOrient(e) {
+      if (e.gamma == null || e.beta == null) return;
+      gyro.active = true;
+      // gamma: gauche/droite (-90..90), beta: avant/arrière (-180..180)
+      gyro.x = Math.max(-1, Math.min(1, e.gamma / 35));
+      gyro.y = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+    }
+
+    var motionBtn = document.getElementById("motion-btn");
+    function needsPermission() {
+      return typeof DeviceOrientationEvent !== "undefined" &&
+             typeof DeviceOrientationEvent.requestPermission === "function";
+    }
+    function enableGyro() {
+      window.addEventListener("deviceorientation", onOrient, true);
+    }
+    // iOS 13+ : permission requise via geste utilisateur
+    var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+    if (isTouch) {
+      if (needsPermission()) {
+        motionBtn.style.display = "flex";
+        motionBtn.addEventListener("click", function () {
+          DeviceOrientationEvent.requestPermission().then(function (state) {
+            if (state === "granted") enableGyro();
+            motionBtn.style.display = "none";
+          }).catch(function () { motionBtn.style.display = "none"; });
+        });
+      } else {
+        enableGyro();
+      }
+    }
+
+    // =====================================================================
+    //  Boucle d'animation
+    // =====================================================================
+    var titleWrap = document.getElementById("titleWrap");
+    var clock = new THREE.Clock();
+    var rafId = 0;
+
+    // Limite à ~30 images/s : l'animation est lente et ambiante, 60 fps est
+    // inutile et double la charge CPU/GPU (donc la chauffe).
+    var FRAME = 1000 / 30;
+    var lastDraw = 0;
+
+    function animate(now) {
+      rafId = requestAnimationFrame(animate);
+      now = now || performance.now();
+      if (now - lastDraw < FRAME) return;
+      lastDraw = now;
+      var t = clock.getElapsedTime();
+
+      // source d'inclinaison : gyroscope si actif, sinon souris
+      var inX = gyro.active ? gyro.x : target.x;
+      var inY = gyro.active ? gyro.y : target.y;
+
+      current.x += (inX - current.x) * 0.06;
+      current.y += (inY - current.y) * 0.06;
+
+      // parallaxe : le monde s'incline doucement vers le pointeur
+      // (le décalage latéral est géré par objet selon la profondeur).
+      world.rotation.y = current.x * 0.28;
+      world.rotation.x = current.y * 0.2;
+
+      // caméra suit légèrement (profondeur)
+      camera.position.x += (current.x * 1.2 - camera.position.x) * 0.05;
+      camera.position.y += (-current.y * 0.9 - camera.position.y) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      // flottement + rotation des objets
+      objects.forEach(function (o) {
+        var f = o.userData.float;
+        // parallaxe par objet : les plus proches (depth proche de 1) suivent
+        // plus fortement le pointeur/gyroscope que les lointains.
+        var par = 0.4 + f.depth * 2.2;
+        o.position.x = f.baseX - current.x * par;
+        o.position.y = f.baseY + Math.sin(t * f.speed + f.phase) * f.amp + current.y * par * 0.7;
+        o.rotation.x += f.rotX * 0.01;
+        o.rotation.y += f.rotY * 0.01;
+        o.rotation.z += f.rotZ * 0.01;
+      });
+      // hélices & engrenages : listes pré-calculées (pas de parcours par frame)
+      for (var si = 0; si < spinners.length; si++) spinners[si].rotation.y += 0.4;
+      for (var gi = 0; gi < gears.length; gi++) gears[gi].rotation.z += 0.012;
+
+      // confettis qui montent doucement
+      confetti.children.forEach(function (cm) {
+        cm.position.y += cm.userData.sp * 0.01;
+        cm.rotation.z += cm.userData.rot * 0.01;
+        cm.rotation.x += cm.userData.rot * 0.006;
+        if (cm.position.y > 10) cm.position.y = -10;
+      });
+
+      // titre HTML qui s'incline en 3D avec le pointeur
+      var rx = (-current.y * 8).toFixed(2);
+      var ry = (current.x * 10).toFixed(2);
+      titleWrap.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+
+      renderer.render(scene, camera);
+    }
+
+    // Pause complète quand l'onglet est caché (autre onglet, fenêtre réduite) :
+    // l'animation ne consomme plus rien en arrière-plan.
+    function start() { if (!rafId && !document.hidden) animate(); }
+    function stop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+    // onglet caché OU fenêtre sans focus (tu travailles dans une autre appli)
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    window.addEventListener("blur", stop);
+    window.addEventListener("focus", start);
+    animate();
+
+    // =====================================================================
+    //  Resize
+    // =====================================================================
+    window.addEventListener("resize", function () {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Masquer le loader
+    setTimeout(function () {
+      document.getElementById("loader").classList.add("hidden");
+    }, 350);
+  })();
+  </script>
+</body>
+</html>

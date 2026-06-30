@@ -1,0 +1,66 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: ghcr.io/davidmaarek/joelmaarek-fr
+  SERVICE_NAME: vps_joelmaarek-fr
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Le short SHA doit être calculé dans le runner GHA (pas dans le script
+      # SSH où GITHUB_SHA n'existe pas). Il doit matcher le tag produit par
+      # metadata-action (type=sha,format=short → sha-XXXXXXX, 7 chars).
+      - name: Compute short SHA
+        id: vars
+        run: echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      # ⚠️ Ne fonctionne que si le service existe déjà dans Swarm.
+      # Premier déploiement : ajoute d'abord le service au compose vps-infra
+      # et push ce repo, puis re-run ce workflow.
+      - uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: githubactions
+          key: ${{ secrets.DEPLOY_KEY }}
+          script: |
+            set -e
+            docker service update \
+              --image ${{ env.IMAGE_NAME }}:sha-${{ steps.vars.outputs.short_sha }} \
+              --with-registry-auth \
+              ${{ env.SERVICE_NAME }}
